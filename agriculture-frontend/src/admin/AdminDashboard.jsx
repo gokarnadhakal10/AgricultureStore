@@ -1,14 +1,23 @@
+import AdminSidebar from "./AdminSidebar";
 
 function AdminDashboard() {
   return (
-    <div className="min-h-screen bg-green-100 p-10">
-      <h1 className="text-4xl font-bold text-green-800">
-        Admin Dashboard
-      </h1>
+    <div className="flex min-h-screen bg-gray-100">
 
-      <p className="mt-4 text-lg">
-        Welcome to Online Agriculture Store Admin Panel!
-      </p>
+      {/* Left sidebar */}
+      <AdminSidebar />
+
+      {/* Main dashboard content */}
+      <div className="flex-1 p-8">
+        <h1 className="text-3xl font-bold text-green-900">
+          Admin Dashboard
+        </h1>
+
+        <p className="mt-3 text-gray-600">
+          Welcome to Online Agriculture Store Admin Panel.
+        </p>
+      </div>
+
     </div>
   );
 }

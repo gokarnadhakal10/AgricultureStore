@@ -15,7 +15,10 @@ import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 
 import AdminDashboard from './admin/AdminDashboard';
-
+import ManageUsers from "./admin/ManageUsers";
+import ManageProduct from "./admin/ManageProducts";
+import ManageOrder from "./admin/ManageOrders";
+import Customer from "./customer/Customer";
 function App() {
   return (
     <>
@@ -32,6 +35,10 @@ function App() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/users" element={<ManageUsers />} />
+        <Route path="/admin/products" element={<ManageProduct />} />
+        <Route path="/admin/orders" element={<ManageOrder />} />
+        <Route path="/customer" element={<Customer />} />
       </Routes>
 
       <Footer />

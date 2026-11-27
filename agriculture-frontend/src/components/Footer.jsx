@@ -9,7 +9,7 @@ function Footer() {
           {/* Store Information */}
           <div>
             <h2 className="text-3xl font-bold text-green-400 mb-4">
-              AgroStore
+             Online Agriculture Store
             </h2>
 
             <p className="text-gray-300 leading-7">
