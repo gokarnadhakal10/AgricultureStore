@@ -16,7 +16,7 @@ const createUsersTable = (callback) => {
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     `;
-
+            
     db.query(sql, (err) => {
         if (err) {
             console.error("Users table creation failed:", err);

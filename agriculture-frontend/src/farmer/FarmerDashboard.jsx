@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Sidebar from "./Sidebar";
+import Sidebar from "./SideBar";
 
 /* ------------------------------------------------------------------
    Sample data. Later, replace these with data from your Node API

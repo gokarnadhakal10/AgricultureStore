@@ -14,6 +14,7 @@ function Login() {
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
 
+  // Handle Input Changes
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -28,10 +29,11 @@ function Login() {
     });
   };
 
+  // Validate Form
   const validateForm = () => {
     const newErrors = {};
 
-    // Email validation
+    // Email Validation
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
     } else if (
@@ -40,14 +42,14 @@ function Login() {
       newErrors.email = 'Please enter a valid email address';
     }
 
-    // Password validation
+    // Password Validation
     if (!formData.password) {
       newErrors.password = 'Password is required';
     } else if (formData.password.length < 8) {
       newErrors.password = 'Password must be at least 8 characters';
     }
 
-    // Role validation
+    // Role Validation
     if (!formData.role) {
       newErrors.role = 'Please select your role';
     }
@@ -57,21 +59,84 @@ function Login() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  // Handle Login Submission
+
+
+const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!validateForm()) {
-      return;
+        return;
     }
 
-    // Temporary frontend demonstration only.
-    // Real login authentication will be connected to Spring Boot later.
+    try {
+        const response = await fetch(
+            "http://localhost:5000/api/login",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(formData),
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Login failed");
+            return;
+        }
+
+        // Save login information
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+
+        alert("Login successful!");
+
+        // Redirect according to database role
+        switch (data.user.role.toUpperCase()) {
+
+            case "ADMIN":
+                navigate("/admin");
+                break;
+
+            case "FARMER":
+                navigate("/farmer-dashboard");
+                break;
+
+            case "CUSTOMER":
+                navigate("/customer-dashboard");
+                break;
+
+            default:
+                alert("Invalid user role");
+        }
+
+    } catch (error) {
+        console.error("Login error:", error);
+        alert("Unable to connect to server");
+    }
+};
+
+
+
+
+
+
+
+    // Temporary frontend demonstration only
     alert('Login form submitted successfully!');
 
     console.log('Login Details:', formData);
 
-    // Remove this temporary behavior when backend authentication is connected.
-    // navigate('/');
+    // Backend authentication will be connected later.
+    // Navigate according to role after backend authentication.
+
+    // Example:
+    // if (formData.role === 'ADMIN') navigate('/admin');
+    // else if (formData.role === 'FARMER') navigate('/farmer');
+    // else navigate('/customer');
   };
 
   return (
@@ -81,6 +146,7 @@ function Login() {
 
         {/* Heading */}
         <div className="text-center mb-8">
+
           <h1 className="text-3xl font-bold text-green-800">
             Welcome Back!
           </h1>
@@ -88,12 +154,15 @@ function Login() {
           <p className="text-gray-500 mt-2">
             Login to your Online Agriculture Store account
           </p>
+
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
 
+
           {/* Email */}
           <div className="mb-5">
+
             <label className="block text-gray-700 font-semibold mb-2">
               Email Address
             </label>
@@ -116,15 +185,18 @@ function Login() {
                 {errors.email}
               </p>
             )}
+
           </div>
 
           {/* Password */}
           <div className="mb-5">
+
             <label className="block text-gray-700 font-semibold mb-2">
               Password
             </label>
 
             <div className="relative">
+
               <input
                 type={showPassword ? 'text' : 'password'}
                 name="password"
@@ -145,6 +217,7 @@ function Login() {
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
+
             </div>
 
             {errors.password && (
@@ -152,10 +225,12 @@ function Login() {
                 {errors.password}
               </p>
             )}
+
           </div>
 
           {/* Role */}
           <div className="mb-6">
+
             <label className="block text-gray-700 font-semibold mb-2">
               Login As
             </label>
@@ -170,9 +245,12 @@ function Login() {
                   : 'border-gray-300 focus:border-green-600 focus:ring-green-100'
               }`}
             >
+
               <option value="">Select your role</option>
               <option value="FARMER">Farmer</option>
               <option value="CUSTOMER">Customer</option>
+              <option value="ADMIN">Admin</option>
+
             </select>
 
             {errors.role && (
@@ -180,6 +258,7 @@ function Login() {
                 {errors.role}
               </p>
             )}
+
           </div>
 
           {/* Login Button */}
@@ -194,18 +273,22 @@ function Login() {
 
         {/* Register Link */}
         <p className="text-center text-gray-600 mt-6">
+
           Don't have an account?{' '}
+
           <Link
             to="/register"
             className="text-green-700 font-bold hover:underline"
           >
             Register Now
           </Link>
+
         </p>
 
       </div>
+
     </div>
   );
-}
+
 
 export default Login;
