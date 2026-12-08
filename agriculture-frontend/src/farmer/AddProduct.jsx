@@ -40,33 +40,77 @@ const navigate = useNavigate();
     }
   };
 
-  const handleSubmit = (e) => {
+ 
+const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!product.image) {
-      alert("Please upload a product image.");
-      return;
+        alert("Please upload a product image.");
+        return;
     }
 
-    console.log("Product Details:", product);
+    try {
+        // Create FormData for image and product details
+        const formData = new FormData();
 
-    alert("Product added successfully!");
+        formData.append("name", product.name);
+        formData.append("category", product.category);
+        formData.append("price", product.price);
+        formData.append("quantity", product.quantity);
+        formData.append("unit", product.unit);
+        formData.append("description", product.description);
+        formData.append("brand", product.brand);
+        formData.append("stockStatus", product.stockStatus);
+        formData.append("location", product.location);
+        formData.append("image", product.image);
 
-    setProduct({
-      name: "",
-      category: "",
-      price: "",
-      quantity: "",
-      unit: "Kg",
-      description: "",
-      brand: "",
-      stockStatus: "Available",
-      location: "",
-      image: null,
-    });
+        // Get login token
+        const token = localStorage.getItem("token");
 
-    setPreview(null);
-  };
+      
+
+        const response = await fetch(
+    "http://localhost:5000/api/products",
+    {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${token}`
+        },
+        body: formData
+    }
+); 
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to add product");
+        }
+
+        alert(data.message);
+
+        // Reset form
+        setProduct({
+            name: "",
+            category: "",
+            price: "",
+            quantity: "",
+            unit: "Kg",
+            description: "",
+            brand: "",
+            stockStatus: "Available",
+            location: "",
+            image: null
+        });
+
+        setPreview(null);
+
+        navigate("/farmer");
+
+    } catch (error) {
+        console.error("Product submission error:", error);
+        alert(error.message);
+    }
+};
+
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-8">
@@ -113,25 +157,28 @@ const navigate = useNavigate();
                 Category *
               </label>
 
-              <select
-                name="category"
-                value={product.category}
-                onChange={handleChange}
-                required
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600"
-              >
-                <option value="">Select Category</option>
-                <option value="Cow Feed">Fruit</option>
-                <option value="Buffalo Feed">Vegetable</option>
-                <option value="Goat Feed">Grains</option>
-                <option value="Pig Feed">Plants & Saplings</option>
-                <option value="Poultry Feed">Poultry Feed</option>
-                <option value="Seeds">Seeds</option>
-                <option value="Fertilizers">Fertilizers</option>
-                <option value="Agricultural Tools">Agricultural Tools</option>
-                <option value="Poultry Feed">Animals Feeds</option>
-                <option value="Other">Other</option>
-              </select>
+
+<select
+  name="category"
+  value={product.category}
+  onChange={handleChange}
+  required
+  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600"
+>
+  <option value="">Select Category</option>
+
+  <option value="Fruit">Fruit</option>
+  <option value="Vegetable">Vegetable</option>
+  <option value="Grains">Grains</option>
+  <option value="Plants & Saplings">Plants & Saplings</option>
+  <option value="Poultry Feed">Poultry Feed</option>
+  <option value="Seeds">Seeds</option>
+  <option value="Fertilizers">Fertilizers</option>
+  <option value="Agricultural Tools">Agricultural Tools</option>
+  <option value="Animals Feeds">Animals Feeds</option>
+  <option value="Other">Other</option>
+</select>
+
             </div>
 
             <div>
@@ -341,11 +388,13 @@ const navigate = useNavigate();
             + Add Product
           </button>
 
-          <button onClick={() => navigate("/farmer")}
-              className="bg-green-700 text-white px-4 py-2 rounded-lg hover:bg-green-800" >
-                      Back
-          </button>
-
+<button
+    type="button"
+    onClick={() => navigate("/farmer")}
+    className="bg-green-700 text-white px-4 py-2 rounded-lg hover:bg-green-800"
+>
+    Back
+</button>
         </div>
 
       </form>

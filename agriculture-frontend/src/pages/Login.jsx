@@ -33,7 +33,6 @@ function Login() {
   const validateForm = () => {
     const newErrors = {};
 
-    // Email Validation
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
     } else if (
@@ -42,14 +41,12 @@ function Login() {
       newErrors.email = 'Please enter a valid email address';
     }
 
-    // Password Validation
     if (!formData.password) {
       newErrors.password = 'Password is required';
     } else if (formData.password.length < 8) {
       newErrors.password = 'Password must be at least 8 characters';
     }
 
-    // Role Validation
     if (!formData.role) {
       newErrors.role = 'Please select your role';
     }
@@ -60,83 +57,67 @@ function Login() {
   };
 
   // Handle Login Submission
-
-
-const handleSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!validateForm()) {
-        return;
+      return;
     }
 
     try {
-        const response = await fetch(
-            "http://localhost:5000/api/login",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(formData),
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            alert(data.message || "Login failed");
-            return;
+      const response = await fetch(
+        'http://localhost:5000/api/login',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData),
         }
+      );
 
-        // Save login information
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
+      const data = await response.json();
 
-        alert("Login successful!");
+      // Check Login Response
+      if (!response.ok) {
+        alert(data.message || 'Login failed');
+        return;
+      }
 
-        // Redirect according to database role
-        switch (data.user.role.toUpperCase()) {
+      // Save Login Information
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
 
-            case "ADMIN":
-                navigate("/admin");
-                break;
+      // Get User Role
+      const userRole = data.user.role.toUpperCase();
 
-            case "FARMER":
-                navigate("/farmer-dashboard");
-                break;
+      alert('Login successful!');
 
-            case "CUSTOMER":
-                navigate("/customer-dashboard");
-                break;
+      // Redirect According to User Role
+      switch (userRole) {
+        case 'ADMIN':
+          navigate('/admin');
+          break;
 
-            default:
-                alert("Invalid user role");
-        }
+        case 'FARMER':
+          navigate('/farmer');
+          break;
+
+        case 'CUSTOMER':
+          navigate('/customer');
+          break;
+
+        default:
+          alert('Invalid user role');
+
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+      }
 
     } catch (error) {
-        console.error("Login error:", error);
-        alert("Unable to connect to server");
+      console.error('Login error:', error);
+      alert('Unable to connect to server');
     }
-};
-
-
-
-
-
-
-
-    // Temporary frontend demonstration only
-    alert('Login form submitted successfully!');
-
-    console.log('Login Details:', formData);
-
-    // Backend authentication will be connected later.
-    // Navigate according to role after backend authentication.
-
-    // Example:
-    // if (formData.role === 'ADMIN') navigate('/admin');
-    // else if (formData.role === 'FARMER') navigate('/farmer');
-    // else navigate('/customer');
   };
 
   return (
@@ -146,7 +127,6 @@ const handleSubmit = async (e) => {
 
         {/* Heading */}
         <div className="text-center mb-8">
-
           <h1 className="text-3xl font-bold text-green-800">
             Welcome Back!
           </h1>
@@ -154,15 +134,12 @@ const handleSubmit = async (e) => {
           <p className="text-gray-500 mt-2">
             Login to your Online Agriculture Store account
           </p>
-
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
 
-
           {/* Email */}
           <div className="mb-5">
-
             <label className="block text-gray-700 font-semibold mb-2">
               Email Address
             </label>
@@ -185,18 +162,15 @@ const handleSubmit = async (e) => {
                 {errors.email}
               </p>
             )}
-
           </div>
 
           {/* Password */}
           <div className="mb-5">
-
             <label className="block text-gray-700 font-semibold mb-2">
               Password
             </label>
 
             <div className="relative">
-
               <input
                 type={showPassword ? 'text' : 'password'}
                 name="password"
@@ -217,7 +191,6 @@ const handleSubmit = async (e) => {
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
-
             </div>
 
             {errors.password && (
@@ -225,12 +198,10 @@ const handleSubmit = async (e) => {
                 {errors.password}
               </p>
             )}
-
           </div>
 
           {/* Role */}
           <div className="mb-6">
-
             <label className="block text-gray-700 font-semibold mb-2">
               Login As
             </label>
@@ -245,12 +216,10 @@ const handleSubmit = async (e) => {
                   : 'border-gray-300 focus:border-green-600 focus:ring-green-100'
               }`}
             >
-
               <option value="">Select your role</option>
               <option value="FARMER">Farmer</option>
               <option value="CUSTOMER">Customer</option>
               <option value="ADMIN">Admin</option>
-
             </select>
 
             {errors.role && (
@@ -258,7 +227,6 @@ const handleSubmit = async (e) => {
                 {errors.role}
               </p>
             )}
-
           </div>
 
           {/* Login Button */}
@@ -273,22 +241,18 @@ const handleSubmit = async (e) => {
 
         {/* Register Link */}
         <p className="text-center text-gray-600 mt-6">
-
           Don't have an account?{' '}
-
           <Link
             to="/register"
             className="text-green-700 font-bold hover:underline"
           >
             Register Now
           </Link>
-
         </p>
 
       </div>
-
     </div>
   );
-
+}
 
 export default Login;

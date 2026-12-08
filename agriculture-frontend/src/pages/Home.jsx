@@ -1,3 +1,7 @@
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router";
+
+
 import hero from '../assets/HomeHero.png';
 import vegetable from '../assets/vegetable.jpg';
 import Fruit from '../assets/fruits.jpg';
@@ -20,6 +24,18 @@ import Pessticide from '../assets/Pessticide.jpg';
 import Farmer from '../assets/Farmerhero.jpg';
 
 function Home() {
+  const [products, setProducts] = useState([]);
+
+useEffect(() => {
+    fetch("http://localhost:5000/api/products")
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                setProducts(data.products);
+            }
+        })
+        .catch(err => console.log("Product Error:", err));
+}, []);
   return (
 <div className="">   
 <section
@@ -55,6 +71,93 @@ function Home() {
 
   </div>
 </section>
+
+{/* OUR PRODUCTS SECTION */}
+
+<section className="py-16 px-6 md:px-12 bg-gray-50">
+
+    <div className="flex justify-between items-center mb-8">
+
+        <div>
+            <h2 className="text-3xl font-bold text-black">
+                Our Products
+            </h2>
+
+            <p className="text-gray-500 mt-2">
+                Explore our fresh agricultural products.
+            </p>
+        </div>
+
+        <Link
+            to="/products"
+            className="text-green-700 hover:text-white font-semibold bg-green-200 hover:bg-green-900 px-4 py-2 rounded-lg transition"
+        >
+            View All Products 
+        </Link>
+
+    </div>
+
+    {/* PRODUCT GRID */}
+
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        {products.slice(0, 4).map(product => (
+
+            <div
+                key={product.id}
+                className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition"
+            >
+
+                {/* PRODUCT IMAGE */}
+                <img
+                    src={`http://localhost:5000/uploads/products/${product.image}`}
+                    alt={product.name}
+                    className="w-full h-48 object-cover"
+                />
+
+                {/* PRODUCT DETAILS */}
+                <div className="p-4">
+
+                    <span className="text-sm text-green-700 bg-green-100 px-3 py-1 rounded-full">
+                        {product.category}
+                    </span>
+
+                    <h3 className="text-lg font-bold mt-3">
+                        {product.name}
+                    </h3>
+
+                    <p className="text-gray-500 text-sm mt-1">
+                        Farmer: {product.farmer_name || "Admin"}
+                    </p>
+
+                    <p className="text-green-700 text-xl font-bold mt-3">
+                        Rs. {Number(product.price).toLocaleString("en-IN")}
+                        <span className="text-sm text-gray-500 font-normal">
+                            / {product.unit}
+                        </span>
+                    </p>
+
+                    <p className="text-gray-500 text-sm mt-2">
+                        Location: {product.location}
+                    </p>
+
+                    <Link
+                        to="/login"
+                        className="block text-center bg-green-700 text-white py-2 rounded-lg mt-4 hover:bg-green-800"
+                    >
+                        View Product
+                    </Link>
+
+                </div>
+
+            </div>
+
+        ))}
+
+    </div>
+
+</section>
+
 
 {/* Explore our product */}
       <section className="mt-0">

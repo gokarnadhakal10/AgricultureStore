@@ -19,4 +19,9 @@ db.connect((err) => {
     }
 });
 
+// Promise connection for async/await queries
+export const promiseDb = db.promise();
+
+// Default connection for existing callback-based files
 export default db;
+

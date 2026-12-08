@@ -1,7 +1,10 @@
 
 import { useState } from "react";
+import { Link, useNavigate } from "react-router";
 
 function Register() {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -20,7 +23,7 @@ function Register() {
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Handle input changes
+  // Input changes
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
@@ -34,22 +37,22 @@ function Register() {
       [name]: "",
     }));
 
-    setSuccess("");
     setServerError("");
+    setSuccess("");
   };
 
-  // Validate form fields
+  // Form validation
   const validateForm = () => {
     const newErrors = {};
 
-    // Name validation
+    // Name
     if (!formData.name.trim()) {
       newErrors.name = "Full name is required";
     } else if (!/^[a-zA-Z\s.'-]{2,60}$/.test(formData.name.trim())) {
       newErrors.name = "Enter a valid name";
     }
 
-    // Email validation
+    // Email
     if (!formData.email.trim()) {
       newErrors.email = "Email is required";
     } else if (
@@ -58,7 +61,7 @@ function Register() {
       newErrors.email = "Enter a valid email address";
     }
 
-    // Phone validation
+    // Phone
     const phone = formData.phone.replace(/[\s-]/g, "");
 
     if (!phone) {
@@ -67,14 +70,14 @@ function Register() {
       newErrors.phone = "Enter a valid 10-digit Nepal mobile number";
     }
 
-    // Address validation
+    // Address
     if (!formData.address.trim()) {
       newErrors.address = "Address is required";
     } else if (formData.address.trim().length < 5) {
       newErrors.address = "Address must be at least 5 characters";
     }
 
-    // Age validation
+    // Age
     if (!formData.age) {
       newErrors.age = "Age is required";
     } else if (
@@ -84,7 +87,7 @@ function Register() {
       newErrors.age = "Age must be between 13 and 120";
     }
 
-    // Password validation
+    // Password
     if (!formData.password) {
       newErrors.password = "Password is required";
     } else if (formData.password.length < 8) {
@@ -98,24 +101,24 @@ function Register() {
         "Include uppercase, lowercase, number and special character";
     }
 
-    // Confirm password validation
+    // Confirm password
     if (!formData.confirmPassword) {
       newErrors.confirmPassword = "Please confirm your password";
     } else if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match";
     }
 
-    // Gender validation
+    // Gender
     if (!formData.gender) {
       newErrors.gender = "Please select your gender";
     }
 
-    // Role validation
+    // Role
     if (!formData.role) {
       newErrors.role = "Please select your role";
     }
 
-    // Terms validation
+    // Terms
     if (!formData.terms) {
       newErrors.terms = "You must accept the terms and conditions";
     }
@@ -123,45 +126,18 @@ function Register() {
     return newErrors;
   };
 
-  // Submit registration form to backend
+  // Submit registration
   const handleSubmit = async (e) => {
-
-
-
-    const response = await fetch(
-    "http://localhost:5000/api/register",
-    {
-        method: "POST",
-
-        headers: {
-            "Content-Type": "application/json",
-        },
-
-        body: JSON.stringify({
-            name: formData.name.trim(),
-            email: formData.email.trim().toLowerCase(),
-            phone: formData.phone.replace(/[\s-]/g, ""),
-            address: formData.address.trim(),
-            age: Number(formData.age),
-            password: formData.password,
-            confirmPassword: formData.confirmPassword,
-            gender: formData.gender,
-            role: formData.role,
-            terms: formData.terms,
-        }),
-    }
-); 
-
-
     e.preventDefault();
 
     setSuccess("");
     setServerError("");
 
+    // Validate before sending data
     const validationErrors = validateForm();
+
     setErrors(validationErrors);
 
-    // Stop submission if validation fails
     if (Object.keys(validationErrors).length > 0) {
       return;
     }
@@ -169,6 +145,7 @@ function Register() {
     try {
       setLoading(true);
 
+      // Send data to backend
       const response = await fetch(
         "http://localhost:5000/api/register",
         {
@@ -191,21 +168,24 @@ function Register() {
         }
       );
 
+      // Read backend response
       const data = await response.json().catch(() => ({}));
 
-      // Check backend response
-      if (!response.ok) {
+      // If registration fails
+      if (!response.ok || data.success === false) {
         throw new Error(
           data.message || "Registration failed. Please try again."
         );
       }
 
-      // Show success only after backend confirms registration
+      // Registration successful
       setSuccess(
-        data.message || "Your account has been created successfully!"
+        data.message || "Registration successful! Redirecting to login..."
       );
 
-      // Clear form after successful registration
+      setErrors({});
+
+      // Clear registration form
       setFormData({
         name: "",
         email: "",
@@ -219,31 +199,43 @@ function Register() {
         terms: false,
       });
 
-      setErrors({});
+      // Redirect to login after 2 seconds
+      setTimeout(() => {
+        navigate("/login", { replace: true });
+      }, 2000);
+
     } catch (error) {
+      console.error("Registration error:", error);
+
       setServerError(
         error.message === "Failed to fetch"
           ? "Cannot connect to the backend. Please check whether your server is running."
           : error.message
       );
+
     } finally {
       setLoading(false);
     }
   };
 
+  // Common styles
   const inputStyle =
     "w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100";
 
-  const labelStyle = "mb-2 block font-semibold text-gray-700";
+  const labelStyle =
+    "mb-2 block font-semibold text-gray-700";
 
-  const errorStyle = "mt-1 text-sm text-red-600";
+  const errorStyle =
+    "mt-1 text-sm text-red-600";
 
   return (
     <div className="min-h-screen bg-green-50 px-4 py-10">
+
       <div className="mx-auto max-w-3xl rounded-2xl bg-white p-6 shadow-xl sm:p-10">
 
         {/* Heading */}
         <div className="mb-8 text-center">
+
           <h1 className="text-3xl font-bold text-green-800">
             Create Your Account
           </h1>
@@ -251,12 +243,14 @@ function Register() {
           <p className="mt-2 text-gray-500">
             Join our Online Agriculture Store
           </p>
+
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
 
-          {/* Name */}
+          {/* Full Name */}
           <div className="mb-5">
+
             <label className={labelStyle}>
               Full Name *
             </label>
@@ -273,12 +267,14 @@ function Register() {
             {errors.name && (
               <p className={errorStyle}>{errors.name}</p>
             )}
+
           </div>
 
           {/* Email and Phone */}
           <div className="mb-5 grid grid-cols-1 gap-5 md:grid-cols-2">
 
             <div>
+
               <label className={labelStyle}>
                 Email Address *
               </label>
@@ -295,9 +291,11 @@ function Register() {
               {errors.email && (
                 <p className={errorStyle}>{errors.email}</p>
               )}
+
             </div>
 
             <div>
+
               <label className={labelStyle}>
                 Phone Number *
               </label>
@@ -314,11 +312,14 @@ function Register() {
               {errors.phone && (
                 <p className={errorStyle}>{errors.phone}</p>
               )}
+
             </div>
+
           </div>
 
           {/* Address */}
           <div className="mb-5">
+
             <label className={labelStyle}>
               Address *
             </label>
@@ -335,12 +336,14 @@ function Register() {
             {errors.address && (
               <p className={errorStyle}>{errors.address}</p>
             )}
+
           </div>
 
           {/* Age and Gender */}
           <div className="mb-5 grid grid-cols-1 gap-5 md:grid-cols-2">
 
             <div>
+
               <label className={labelStyle}>
                 Age *
               </label>
@@ -359,9 +362,11 @@ function Register() {
               {errors.age && (
                 <p className={errorStyle}>{errors.age}</p>
               )}
+
             </div>
 
             <div>
+
               <label className={labelStyle}>
                 Gender *
               </label>
@@ -372,21 +377,25 @@ function Register() {
                 onChange={handleChange}
                 className={inputStyle}
               >
+
                 <option value="">Select Gender</option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
                 <option value="Other">Other</option>
-  
+
               </select>
 
               {errors.gender && (
                 <p className={errorStyle}>{errors.gender}</p>
               )}
+
             </div>
+
           </div>
 
           {/* Role */}
           <div className="mb-5">
+
             <label className={labelStyle}>
               Register As *
             </label>
@@ -397,9 +406,11 @@ function Register() {
               onChange={handleChange}
               className={inputStyle}
             >
+
               <option value="">Select Your Role</option>
               <option value="FARMER">Farmer</option>
               <option value="CUSTOMER">Customer</option>
+
             </select>
 
             {errors.role && (
@@ -410,10 +421,12 @@ function Register() {
               Choose Farmer if you want to sell agricultural
               products, or Customer if you want to purchase them.
             </p>
+
           </div>
 
           {/* Password */}
           <div className="mb-5">
+
             <label className={labelStyle}>
               Password *
             </label>
@@ -435,10 +448,12 @@ function Register() {
             {errors.password && (
               <p className={errorStyle}>{errors.password}</p>
             )}
+
           </div>
 
           {/* Confirm Password */}
           <div className="mb-5">
+
             <label className={labelStyle}>
               Confirm Password *
             </label>
@@ -457,11 +472,14 @@ function Register() {
                 {errors.confirmPassword}
               </p>
             )}
+
           </div>
 
           {/* Terms and Conditions */}
           <div className="mb-6">
+
             <label className="flex cursor-pointer items-start gap-3 text-sm text-gray-600">
+
               <input
                 type="checkbox"
                 name="terms"
@@ -471,14 +489,15 @@ function Register() {
               />
 
               <span>
-                I agree to the Terms and Conditions and Privacy
-                Policy.
+                I agree to the Terms and Conditions and Privacy Policy.
               </span>
+
             </label>
 
             {errors.terms && (
               <p className={errorStyle}>{errors.terms}</p>
             )}
+
           </div>
 
           {/* Success Message */}
@@ -488,7 +507,7 @@ function Register() {
             </div>
           )}
 
-          {/* Backend Error Message */}
+          {/* Error Message */}
           {serverError && (
             <div className="mb-5 rounded-lg border border-red-300 bg-red-100 p-4 text-center text-red-800">
               {serverError}
@@ -506,17 +525,22 @@ function Register() {
 
           {/* Login Link */}
           <p className="mt-6 text-center text-gray-600">
+
             Already have an account?{" "}
-            <a
-              href="/login"
+
+            <Link
+              to="/login"
               className="font-semibold text-green-700 hover:underline"
             >
               Login Here
-            </a>
+            </Link>
+
           </p>
 
         </form>
+
       </div>
+
     </div>
   );
 }

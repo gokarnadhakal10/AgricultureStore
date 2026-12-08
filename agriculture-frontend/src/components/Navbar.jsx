@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 
 function Navbar() {
   return (
-    <nav className="bg-green-500 text-white px-8 py-5 flex justify-between items-center">
+    <nav className="sticky top-0 z-50  bg-green-500 text-white px-8 py-5 flex justify-between items-center">
 
       <h1 className="text-2xl font-bold">
         Online Agriculture Store

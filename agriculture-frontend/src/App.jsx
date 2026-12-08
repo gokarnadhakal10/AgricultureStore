@@ -23,6 +23,7 @@ import ManageOrder from "./admin/ManageOrders";
 import Customer from "./customer/Customer";
 import FarmerDashboard from "./farmer/FarmerDashboard";
 import AddProduct from "./farmer/AddProduct"
+import AddToCart from "./pages/AddToCart";
 function App() {
   return (
     <>
@@ -45,6 +46,7 @@ function App() {
         <Route path="/customer" element={<Customer />} />
         <Route path="/farmer" element={<FarmerDashboard />} />
          <Route path="/farmer/AddProduct" element={<AddProduct />} />
+        <Route path="/add-to-cart" element={<AddToCart />} />
       </Routes>
 
       <Footer />

@@ -7,7 +7,7 @@ const createProductsTable = (callback) => {
         CREATE TABLE IF NOT EXISTS products (
             id INT AUTO_INCREMENT PRIMARY KEY,
 
-            farmer_id INT NOT NULL,
+            farmer_id INT  NULL,
 
             name VARCHAR(150) NOT NULL,
 
@@ -37,6 +37,8 @@ const createProductsTable = (callback) => {
             FOREIGN KEY (farmer_id)
             REFERENCES users(id)
             ON DELETE CASCADE
+            
+           
         )
     `;
 

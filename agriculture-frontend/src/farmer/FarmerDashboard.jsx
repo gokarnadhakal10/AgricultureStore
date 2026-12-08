@@ -149,7 +149,7 @@ export default function FarmerDashboard() {
       <main className="min-w-0 flex-1 space-y-6 p-4 sm:p-8">
         {/* ---------- Header ---------- */}
         <header>
-          <h1 className="text-2xl font-bold">Namaste, Ram Bahadur</h1>
+          <h1 className="text-2xl font-bold">Namaste,</h1>
           <p className="text-sm text-gray-600">Here is how your farm store is doing today.</p>
         </header>
 
